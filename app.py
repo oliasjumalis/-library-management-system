@@ -26,13 +26,13 @@ def add_book():
 
     if request.method == "POST":
 
-        book = Book(
+        new_book = Book(
             title=request.form["title"],
             author=request.form["author"],
             isbn=request.form["isbn"]
         )
 
-        db.session.add(book)
+        db.session.add(new_book)
         db.session.commit()
 
         return redirect("/books")
@@ -67,4 +67,4 @@ def delete_book(id):
     return redirect("/books")
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)
