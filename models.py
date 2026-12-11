@@ -7,3 +7,5 @@ class Book(db.Model):
     title = db.Column(db.String(200), nullable=False)
     author = db.Column(db.String(200), nullable=False)
     isbn = db.Column(db.String(50), nullable=False)
+    status = db.Column(db.String(20), default="Available")
+    category = db.Column(db.String(50), default="General")

@@ -13,13 +13,48 @@ with app.app_context():
 
 @app.route("/")
 def home():
+
     total_books = Book.query.count()
-    return render_template("index.html", total_books=total_books)
+
+    borrowed_books = Book.query.filter_by(
+        status="Borrowed"
+    ).count()
+
+    available_books = Book.query.filter_by(
+        status="Available"
+    ).count()
+
+    return render_template(
+        "index.html",
+        total_books=total_books,
+        borrowed_books=borrowed_books,
+        available_books=available_books
+    )
 
 @app.route("/books")
 def view_books():
-    books = Book.query.all()
-    return render_template("books.html", books=books)
+
+    search = request.args.get("search")
+    category = request.args.get("category")
+
+    query = Book.query
+
+    if search:
+        query = query.filter(
+            Book.title.contains(search)
+        )
+
+    if category:
+        query = query.filter_by(
+            category=category
+        )
+
+    books = query.all()
+
+    return render_template(
+        "books.html",
+        books=books
+    )
 
 @app.route("/add-book", methods=["GET", "POST"])
 def add_book():
@@ -29,7 +64,9 @@ def add_book():
         new_book = Book(
             title=request.form["title"],
             author=request.form["author"],
-            isbn=request.form["isbn"]
+            isbn=request.form["isbn"],
+            status=request.form["status"],
+            category=request.form["category"]
         )
 
         db.session.add(new_book)
@@ -49,12 +86,17 @@ def edit_book(id):
         book.title = request.form["title"]
         book.author = request.form["author"]
         book.isbn = request.form["isbn"]
+        book.status = request.form["status"]
+        book.category = request.form["category"]
 
         db.session.commit()
 
         return redirect("/books")
 
-    return render_template("edit_book.html", book=book)
+    return render_template(
+        "edit_book.html",
+        book=book
+    )
 
 @app.route("/delete-book/<int:id>")
 def delete_book(id):
